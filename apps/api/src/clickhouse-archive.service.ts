@@ -71,6 +71,7 @@ function optionalPositiveInteger(value: string | undefined, name: string, maximu
 }
 
 export function clickHouseConfig(environment: NodeJS.ProcessEnv = process.env): ClickHouseConfig | undefined {
+  if (environment.INCIDENTIQ_TEST_DISABLE_EXTERNAL_SERVICES === "true") return undefined;
   const rawUrl = environment.CLICKHOUSE_URL?.trim();
   if (!rawUrl) return undefined;
   const url = new URL(rawUrl);

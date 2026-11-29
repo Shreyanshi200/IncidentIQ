@@ -24,6 +24,11 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+  kafka:
+    image: apache/kafka:4.4.0
+    profiles: ["streaming"]
+    ports:
+      - "127.0.0.1:9092:9092"
 
 volumes:
   clickhouse-data:

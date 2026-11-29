@@ -2,6 +2,15 @@
 
 Notable IncidentIQ changes are recorded here. Planned work belongs in the [release roadmap](docs/roadmap.md), not in the completed release history.
 
+## 0.9.1 - Kafka streaming ingestion
+
+- Added optional tenant-keyed Kafka buffering behind the existing authenticated API while preserving direct PostgreSQL ingestion as the default.
+- Added at-least-once consumption with per-event heartbeats, PostgreSQL event-ID deduplication, and offset commits only after transactional event, incident, and archive-outbox persistence.
+- Added consumer-side tenant-key validation, normalized-event validation, batch limits, repeat secret redaction, and a separate dead-letter topic for invalid broker records.
+- Added Kafka-aware readiness, dashboard ingestion-path status, actionable broker and consumer failure logs, local Docker setup, and an opt-in real-broker regression test.
+- Added TLS, SASL, topic ACL, retention, monitoring, failure-recovery, production deployment, and rigorous local verification guidance.
+- Updated vulnerable HTTP transitive dependencies to patched releases and verified the production dependency audit has no known vulnerabilities.
+
 ## 0.9.0 - ClickHouse hot/cold tiering
 
 - Added an optional ClickHouse archive for redacted source events and current incident snapshots while keeping PostgreSQL as the mandatory transactional store.

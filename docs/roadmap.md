@@ -1,17 +1,24 @@
 # Release roadmap
 
-IncidentIQ is currently a single-operator, self-hosted incident intelligence platform. Version 0.9.0 is the latest completed product release. Completed changes are listed in the [changelog](../CHANGELOG.md).
+IncidentIQ is currently a single-operator, self-hosted incident intelligence platform. Version 0.9.1 is the latest completed product release. Completed changes are listed in the [changelog](../CHANGELOG.md).
 
 ## Planned releases
 
 | Version | Outcome |
 | --- | --- |
-| 0.9.1 | Kafka-based streaming ingestion for high-volume, near-real-time evidence delivery |
 | 1.0.0 | Stable single-operator release with clear setup, reliable integrations, operating guidance, and documented compatibility boundaries |
 
-The current PostgreSQL path remains the default while it is sufficient. ClickHouse was introduced in v0.9.0 and Kafka remains planned as an optional scale choice; neither is mandatory for every installation.
+The current PostgreSQL path remains the default while it is sufficient. ClickHouse was introduced in v0.9.0 and Kafka streaming in v0.9.1 as optional scale choices; neither is mandatory for every installation.
 
 ## Recently completed
+
+### v0.9.1 — Kafka streaming ingestion
+
+- Kept the authenticated API as the producer-facing boundary so integrations and SDKs need no Kafka credentials or code changes.
+- Added an optional tenant-keyed Kafka buffer, an at-least-once consumer, per-event heartbeats, and PostgreSQL event-ID deduplication for safe redelivery.
+- Persisted consumed events through the existing transaction, automatic incident detection, and optional ClickHouse outbox flow.
+- Added consumer-side tenant-key validation and repeat redaction, a separate dead-letter topic, Kafka-aware readiness, actionable failure logs, and dashboard ingestion-path status.
+- Added local Docker and real-broker verification plus TLS, SASL, topic ACL, retention, failure-recovery, and Kafka-platform monitoring guidance.
 
 ### v0.9.0 — ClickHouse hot/cold tiering
 

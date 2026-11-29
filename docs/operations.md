@@ -75,7 +75,7 @@ Liveness confirms that the API process is running without depending on PostgreSQ
 curl --fail --silent https://incidentiq.example.com/v1/health/live
 ```
 
-Readiness confirms that the API can query PostgreSQL and is ready for traffic:
+Readiness confirms that the API can query PostgreSQL and is ready for traffic. When optional Kafka streaming is enabled, it also requires the IncidentIQ consumer to have joined its Kafka consumer group:
 
 ```sh
 curl --fail --silent https://incidentiq.example.com/v1/health/ready
@@ -101,6 +101,8 @@ Production mode additionally requires a stable `INCIDENTIQ_SESSION_SECRET`. The 
 Production mode trusts exactly one reverse-proxy hop when determining the client address used for dashboard session limits. This matches the supported Nginx-to-API deployment. Keep the API loopback-bound as shown in the production guide; do not expose it directly or add another proxy layer without updating this topology.
 
 When optional ClickHouse archival is enabled, check the dashboard **Evidence storage** panel or run `pnpm incidentiq archive status` before PostgreSQL retention. Pruning automatically preserves records still in the archive outbox and, when ClickHouse is configured, manual pruning counts only rows with confirmed archive delivery. A growing or retrying queue requires fixing ClickHouse delivery rather than widening PostgreSQL deletion.
+
+When optional Kafka streaming is enabled, use the dashboard **Ingestion path** card to confirm the consumer has joined. Monitor consumer lag, partition replication, broker disk, and dead-letter-topic traffic in Kafka itself. A Kafka backlog is expected during downstream PostgreSQL disruption; a growing backlog during healthy PostgreSQL operation needs operator investigation. See the [Kafka guide](kafka.md) for retry and dead-letter boundaries.
 
 For automatic hot/cold tiering, set `INCIDENTIQ_POSTGRES_HOT_RETENTION_DAYS` to the measured operational window required by incident correlation and active dashboard use. The API periodically removes only confirmed events and incident snapshots older than that cutoff. Start conservatively—for example, 30 days—observe investigation needs and archive delivery, then shorten it only with evidence. Leave the value unset when PostgreSQL-only retention or operator-scheduled pruning is preferred.
 

@@ -180,6 +180,7 @@ test("dashboard exchanges a read key for a tenant-scoped secure session", { skip
     assert.ok(githubActions.event_count >= 1);
     assert.ok(githubActions.recent_event_count >= 1);
     assert.ok(!Number.isNaN(Date.parse(githubActions.last_event_at)));
+    assert.deepEqual(overview.streaming, { enabled: false, ready: true });
     const readRecord = await app.get(DatabaseService).db.selectFrom("api_keys").select("key_id").where("key_hash", "=", createHash("sha256").update(readKey).digest("hex")).executeTakeFirstOrThrow();
     await app.get(DatabaseService).db.updateTable("api_keys").set({ revoked_at: new Date().toISOString() }).where("key_id", "=", readRecord.key_id).execute();
     assert.equal((await fetch(`${baseUrl}/v1/dashboard/overview`, { headers: { cookie: sessionCookie } })).status, 401);

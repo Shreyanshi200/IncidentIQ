@@ -7,6 +7,7 @@ interface DashboardOverview {
   environments: Array<{ environment: string; service_count: number; event_count: number; last_event_at: string }>;
   integrations: Array<{ source: string; event_count: number; recent_event_count: number; last_event_at: string }>;
   archive: { enabled: boolean; tiering_enabled: boolean; hot_retention_days?: number; queued_records: number; retrying_records: number; oldest_queued_at?: string };
+  streaming: { enabled: boolean; ready: boolean };
 }
 
 interface DashboardIncident {
@@ -688,7 +689,7 @@ function App() {
         <button className={view === "investigations" || view === "detail" ? "active" : ""} onClick={() => navigate("investigations")}>Investigations</button>
         {overview.archive.enabled && <button className={view === "archive" || view === "archive-detail" ? "active" : ""} onClick={() => void openArchiveView()}>Archived</button>}
       </nav>
-      <div className="sidebar-footer"><span>API target</span><code>{apiBaseUrl || "localhost:3000"}</code><small>v0.9.0</small></div>
+      <div className="sidebar-footer"><span>API target</span><code>{apiBaseUrl || "localhost:3000"}</code><small>v0.9.1</small></div>
     </aside>
 
     <main className="content">
@@ -710,6 +711,8 @@ function App() {
         <ServicesTable services={overview.services} />
 
         <ArchiveStatus archive={overview.archive} />
+
+        <StreamingStatus streaming={overview.streaming} />
 
         <section className="lower-grid">
           <EnvironmentPanel environments={overview.environments} />
@@ -981,6 +984,14 @@ function ArchiveStatus({ archive }: { archive: DashboardOverview["archive"] }) {
     <div><span className="eyebrow">EVIDENCE STORAGE</span><h2>{title}</h2><p>{detail}</p></div>
     <div className="archive-queue"><strong>{archive.queued_records}</strong><span>records awaiting archive</span>{archive.retrying_records > 0 && <small>{archive.retrying_records} retrying</small>}{archive.oldest_queued_at && <small>Oldest queued {formatAge(archive.oldest_queued_at)}</small>}</div>
     <span className={`archive-health ${healthy ? "healthy" : archive.enabled ? "attention" : "inactive"}`}>{healthy ? "Archive caught up" : archive.enabled ? "Delivery pending" : "Archive disabled"}</span>
+  </section>;
+}
+
+function StreamingStatus({ streaming }: { streaming: DashboardOverview["streaming"] }) {
+  const active = streaming.enabled && streaming.ready;
+  return <section className={`streaming-status ${active ? "enabled" : "disabled"}`} aria-label="Ingestion path status">
+    <div><span className="eyebrow">INGESTION PATH</span><h2>{active ? "Kafka streaming enabled" : "Direct PostgreSQL ingestion"}</h2><p>{active ? "Validated and redacted producer batches are acknowledged by Kafka, then persisted by the IncidentIQ consumer." : "Kafka is optional. Accepted evidence is persisted directly to PostgreSQL in the API request path."}</p></div>
+    <span className={`archive-health ${active ? "healthy" : streaming.enabled ? "attention" : "inactive"}`}>{active ? "Consumer active" : streaming.enabled ? "Consumer unavailable" : "Streaming disabled"}</span>
   </section>;
 }
 

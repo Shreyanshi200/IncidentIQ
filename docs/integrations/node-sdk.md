@@ -66,7 +66,7 @@ process.once("SIGINT", () => void incidentiq.shutdown());
 | On API failure | Requeues the batch. The in-memory queue is bounded, so events can be lost during a prolonged API outage |
 | API endpoint | `POST /v1/events/batch` with a bearer ingestion key |
 
-The API overwrites `received_at` when it accepts an event, so that field represents the server's receipt time. The client-provided `occurred_at` remains the event's observed time.
+The API overwrites `received_at` when it accepts an event, so that field represents the server's receipt time. The client-provided `occurred_at` remains the event's observed time. When optional Kafka streaming is enabled, HTTP success confirms Kafka acknowledgement and PostgreSQL storage follows asynchronously; no SDK code changes are required.
 
 ## Run the included demo
 

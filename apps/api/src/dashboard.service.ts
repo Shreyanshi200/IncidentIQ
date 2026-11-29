@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from "@nestjs/common";
+import { ConflictException, Inject, Injectable } from "@nestjs/common";
 import { createHash } from "node:crypto";
 import { sql } from "kysely";
 import { type IncidentFixture, type NormalizedEvent, validateEvent } from "@incidentiqhq/event-schema";
@@ -8,6 +8,7 @@ import { DashboardSessionService } from "./dashboard-session.service.js";
 import { createIncidentReportPdf } from "./incident-report.js";
 import { AiExplanationService, type AiExplanation, storedAiExplanation } from "./ai-explanation.service.js";
 import { ClickHouseArchiveService, clickHouseConfig, type ArchivedIncidentFilters } from "./clickhouse-archive.service.js";
+import { KafkaIngestionService } from "./kafka-ingestion.service.js";
 
 export interface DashboardIncidentFilters {
   service?: string;
@@ -105,6 +106,10 @@ export interface DashboardOverview {
     retrying_records: number;
     oldest_queued_at?: string;
   };
+  streaming: {
+    enabled: boolean;
+    ready: boolean;
+  };
 }
 
 function mostRecent(left: string, right: string): string {
@@ -197,7 +202,8 @@ export class DashboardService {
     private readonly database: DatabaseService,
     private readonly sessions: DashboardSessionService,
     private readonly ai: AiExplanationService,
-    private readonly archive: ClickHouseArchiveService
+    private readonly archive: ClickHouseArchiveService,
+    @Inject(KafkaIngestionService) private readonly streaming: Pick<KafkaIngestionService, "enabled" | "ready"> = { enabled: false, ready: true }
   ) {}
 
   async overview(cookie: string | undefined): Promise<DashboardOverview> {
@@ -286,7 +292,8 @@ export class DashboardService {
         queued_records: Number(archiveQueue.queued),
         retrying_records: Number(archiveQueue.retrying),
         ...(archiveQueue.oldest_queued_at ? { oldest_queued_at: isoTimestamp(archiveQueue.oldest_queued_at) } : {})
-      }
+      },
+      streaming: { enabled: this.streaming.enabled, ready: this.streaming.ready }
     };
   }
 

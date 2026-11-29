@@ -115,6 +115,10 @@ The dashboard works without AI. To add operator-requested, evidence-bounded expl
 
 PostgreSQL is sufficient for the default installation. If measured historical evidence volume requires a separate analytical store, follow the [ClickHouse archive guide](clickhouse.md). ClickHouse is not required for local setup, ingestion, automatic incidents, or the dashboard.
 
+## 10. Optional Kafka streaming
+
+PostgreSQL-only ingestion is the default. If sustained volume or traffic bursts need a durable streaming buffer before PostgreSQL persistence, follow the [Kafka streaming guide](kafka.md). Kafka is optional and does not change producer SDK or integration configuration.
+
 ## Production notes
 
 The API needs a PostgreSQL database and must be reachable over HTTPS by remote producers such as GitHub-hosted runners. Use the [production API deployment guide](deployment/api-production.md) for a repeatable Docker, reverse-proxy, backup, and upgrade setup.

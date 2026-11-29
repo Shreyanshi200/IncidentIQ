@@ -4,7 +4,7 @@ IncidentIQ now turns live ingestion into an investigation automatically. It is i
 
 ## What opens an incident
 
-Every newly accepted event is evaluated inside the same database transaction that stores it.
+With the default PostgreSQL-only path, every newly accepted event is evaluated inside the same database transaction that stores it. When optional Kafka streaming is enabled, the API first accepts the validated and redacted batch into Kafka; its consumer performs the same transaction shortly afterward.
 
 - An event with severity `error` or `critical` opens an incident when no nearby incident exists.
 - An event arriving within the configured activity gap of an open incident for the same tenant, service, and environment enriches that incident's timeline.
