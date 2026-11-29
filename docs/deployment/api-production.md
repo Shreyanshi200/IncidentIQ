@@ -55,13 +55,16 @@ Edit `~/incidentiq-production/.env`. Replace all placeholders:
 - `INCIDENTIQ_CONTEXT_LOOKBACK_MINUTES` — positive minutes of preceding evidence included and evaluated for cause correlation, normally `10`;
 - optional `OPENAI_API_KEY` and `INCIDENTIQ_AI_MODEL` — set both only when your data policy permits OpenAI to process selected incident evidence; and
 - optional `CLICKHOUSE_URL`, database, and credentials — set these only when a separately operated ClickHouse archive is justified by measured historical volume; and
+- optional `KAFKA_BROKERS`, topic, consumer-group, TLS, and SASL settings — set these only when a separately operated Kafka streaming buffer is justified by measured ingestion volume; and
 - the request, session, and AI guardrail values — keep the checked-in defaults unless your measured workload requires a bounded change;
 - `NODE_ENV` — keep this as `production` so the API requires a stable session secret and emits structured request logs; and
 - `PORT` — normally leave this as `3000`.
 
-Keep `.env` readable only by the deployment operator. It contains the database password.
+Keep `.env` readable only by the deployment operator. It contains the database password and, when configured, Kafka credentials.
 
 When ClickHouse is enabled, its password is also contained in this file. The API sends archived records asynchronously, so ClickHouse is not part of the readiness probe and temporary archive downtime does not reject ingestion. Follow the [ClickHouse guide](../clickhouse.md) for backfill, queue monitoring, retention ownership, and verification before pruning PostgreSQL data.
+
+When Kafka is enabled, the API validates and redacts producer traffic before Kafka acknowledges it. The API's built-in consumer verifies the tenant partition key, revalidates and redacts the batch, then persists it through the existing PostgreSQL transaction. Give the IncidentIQ principal only main-topic write, consumer-group read, and dead-letter-topic write permissions; keep topic administration separate and deny other applications topic writes. Topic retention, partition count, replication, consumer lag, and dead-letter monitoring remain Kafka-platform responsibilities. Follow the [Kafka streaming guide](../kafka.md) before enabling it; do not configure Kafka merely because it is available.
 
 Do not enable `INCIDENTIQ_POSTGRES_HOT_RETENTION_DAYS` on the first ClickHouse startup. Backfill existing tenants, confirm `archive status` reaches zero, verify representative events and incidents in ClickHouse, and only then enable a conservative hot window and restart the API.
 
@@ -389,4 +392,4 @@ If the new API fails before migrations have made incompatible changes, restore t
 
 ## Current production limits
 
-The current release deliberately supports one API process and PostgreSQL. Key lifecycle, dry-run retention, request limits, and bounded AI usage are available, but their rate counters are process-local. It does not yet include a durable ingestion queue, active-active replicas, distributed quotas, or bundled dashboard hosting. The dashboard remains a separate static build; see the [dashboard guide](../dashboard.md) and [operations guide](../operations.md).
+The current release deliberately supports one API process and PostgreSQL. Key lifecycle, dry-run retention, request limits, and bounded AI usage are available, but their rate counters are process-local. Optional Kafka supplies a durable ingestion buffer, but it does not add active-active replicas, distributed quotas, or bundled dashboard hosting. The dashboard remains a separate static build; see the [dashboard guide](../dashboard.md), [operations guide](../operations.md), and [Kafka guide](../kafka.md).
