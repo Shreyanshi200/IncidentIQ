@@ -272,6 +272,8 @@ The gallery follows the operator journey from secure login to a cited investigat
 | [Automatic incidents](docs/automatic-incidents.md) | Incident opening, grouping, realistic fixtures, and current boundaries |
 | [Production deployment](docs/deployment/api-production.md) | HTTPS, PostgreSQL, static dashboard hosting, backups, upgrades, and rollback |
 | [Operations and guardrails](docs/operations.md) | API-key rotation, evidence retention, health probes, request limits, and AI budgets |
+| [Compatibility and support](docs/compatibility.md) | Tested runtimes, deployment profiles, integration contracts, and explicit v1 boundaries |
+| [Release readiness](docs/release-readiness.md) | Automated verification, bounded load rehearsal, backup restore, failure recovery, and upgrade checks |
 | [Event data](docs/event-data.md) | Which event fields are generated, configured, or supplied by integrations |
 | [Changelog](CHANGELOG.md) | Completed releases and notable changes |
 | [Roadmap](docs/roadmap.md) | Planned releases and future extensibility |

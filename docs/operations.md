@@ -107,3 +107,9 @@ When optional Kafka streaming is enabled, use the dashboard **Ingestion path** c
 For automatic hot/cold tiering, set `INCIDENTIQ_POSTGRES_HOT_RETENTION_DAYS` to the measured operational window required by incident correlation and active dashboard use. The API periodically removes only confirmed events and incident snapshots older than that cutoff. Start conservatively—for example, 30 days—observe investigation needs and archive delivery, then shorten it only with evidence. Leave the value unset when PostgreSQL-only retention or operator-scheduled pruning is preferred.
 
 Session and AI rate counters are in memory because the supported deployment uses one API process. They reset after restart and are not a distributed quota or billing system. A future multi-instance deployment must move these counters to shared infrastructure.
+
+## Capacity and recovery verification
+
+Do not copy a throughput number from another installation. Run the bounded ingestion rehearsal on the intended API and PostgreSQL size, record request latency and resource use, and repeat it after material infrastructure or release changes. Kafka users must also confirm consumer lag drains; ClickHouse users must confirm the archive outbox drains.
+
+The [release readiness guide](release-readiness.md) provides the exact rehearsal, PostgreSQL restore drill, Kafka recovery drill, ClickHouse recovery drill, and upgrade checklist. The [compatibility guide](compatibility.md) defines the versions and deployment shapes covered by the v1 support boundary.

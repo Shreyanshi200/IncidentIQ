@@ -40,3 +40,43 @@ jobs:
       - run: pnpm incidentiq:dev init
       - run: pnpm test
       - run: pnpm verify:npm-packages
+      - run: pnpm audit --prod
+
+  scale-profile-integration:
+    runs-on: ubuntu-latest
+    services:
+      kafka:
+        image: apache/kafka:4.4.0
+        ports:
+          - 9092:9092
+        options: >-
+          --health-cmd "/opt/kafka/bin/kafka-cluster.sh api-versions --bootstrap-server localhost:9092"
+          --health-interval 5s
+          --health-timeout 10s
+          --health-retries 20
+      clickhouse:
+        image: clickhouse/clickhouse-server:26.8.40.7-alpine
+        env:
+          CLICKHOUSE_DB: incidentiq
+          CLICKHOUSE_USER: incidentiq
+          CLICKHOUSE_PASSWORD: incidentiq
+          CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+        ports:
+          - 8123:8123
+        options: >-
+          --health-cmd "clickhouse-client --user incidentiq --password incidentiq --query 'SELECT 1'"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.6.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:kafka
+      - run: pnpm test:clickhouse

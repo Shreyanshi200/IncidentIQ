@@ -2,6 +2,14 @@
 
 Notable IncidentIQ changes are recorded here. Planned work belongs in the [release roadmap](docs/roadmap.md), not in the completed release history.
 
+## 1.0.0 - Stable single-operator release
+
+- Defined and documented the tested runtime, package, integration, infrastructure-profile, upgrade, and non-guarantee compatibility boundaries.
+- Added a repeatable release gate, bounded ingestion rehearsal, PostgreSQL restore drill, Kafka and ClickHouse recovery drills, and an upgrade/rollback checklist.
+- Added real Kafka and ClickHouse service verification plus production dependency auditing to pull-request and main-branch CI.
+- Verified the default ingestion path with a 1,000-event local release rehearsal and kept the load generator bounded, tenant-scoped, and incident-free.
+- Hardened the API container to run as the unprivileged `node` user and aligned product component versions at `1.0.0`.
+
 ## 0.9.1 - Kafka streaming ingestion
 
 - Added optional tenant-keyed Kafka buffering behind the existing authenticated API while preserving direct PostgreSQL ingestion as the default.
