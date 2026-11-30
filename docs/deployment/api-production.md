@@ -2,7 +2,9 @@
 
 This guide deploys the IncidentIQ API on one Linux host with Docker, a PostgreSQL database, a DNS name, and an HTTPS reverse proxy. It is cloud-neutral: the host and PostgreSQL database can be on AWS, Azure, GCP, DigitalOcean, or your own infrastructure.
 
-This is the appropriate production shape for the current single-operator MVP. It is not yet an active-active, multi-region deployment.
+This is the supported production shape for the v1 single-operator release. It is not an active-active, multi-region deployment.
+
+Review the [compatibility and support boundaries](../compatibility.md) before choosing runtime or infrastructure versions. Before tagging or upgrading a release, complete the automated, load, backup-restore, and enabled-profile checks in the [release readiness guide](../release-readiness.md).
 
 ## What you need
 

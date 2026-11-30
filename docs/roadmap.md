@@ -1,16 +1,24 @@
 # Release roadmap
 
-IncidentIQ is currently a single-operator, self-hosted incident intelligence platform. Version 0.9.1 is the latest completed product release. Completed changes are listed in the [changelog](../CHANGELOG.md).
+IncidentIQ is a stable single-operator, self-hosted incident intelligence platform. Version 1.0.0 is the latest completed product release. Completed changes are listed in the [changelog](../CHANGELOG.md).
 
-## Planned releases
+## Current release
 
 | Version | Outcome |
 | --- | --- |
-| 1.0.0 | Stable single-operator release with clear setup, reliable integrations, operating guidance, and documented compatibility boundaries |
+| 1.0.0 | Stable single-operator release with clear setup, verified integrations, recovery guidance, and documented compatibility boundaries |
 
-The current PostgreSQL path remains the default while it is sufficient. ClickHouse was introduced in v0.9.0 and Kafka streaming in v0.9.1 as optional scale choices; neither is mandatory for every installation.
+No later product version is committed yet. PostgreSQL remains the default path. ClickHouse and Kafka are optional measured scale choices; neither is mandatory for a production installation.
 
 ## Recently completed
+
+### v1.0.0 — Stable single-operator release
+
+- Added an explicit compatibility matrix for runtimes, packages, integrations, deployment profiles, and upgrade boundaries.
+- Added automated release verification, a bounded ingestion rehearsal, backup-restore and enabled-profile recovery drills, and a final release decision checklist.
+- Added real Kafka and ClickHouse integration coverage and production dependency auditing to CI.
+- Verified a 1,000-event standard-profile ingestion rehearsal and documented how operators establish their own capacity baseline without treating it as a universal claim.
+- Removed root runtime privileges from the API image and aligned product components at version 1.0.0.
 
 ### v0.9.1 — Kafka streaming ingestion
 
@@ -31,7 +39,7 @@ The current PostgreSQL path remains the default while it is sufficient. ClickHou
 
 ## Future extensibility
 
-These are possible expansion areas rather than commitments to the current MVP:
+These are possible expansion areas rather than commitments to the v1 single-operator product:
 
 - multi-user authentication, organizations, roles, and audit history;
 - incident acknowledgement, assignment, resolution, and time-bounded suppression;

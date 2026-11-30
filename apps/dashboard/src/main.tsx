@@ -689,7 +689,7 @@ function App() {
         <button className={view === "investigations" || view === "detail" ? "active" : ""} onClick={() => navigate("investigations")}>Investigations</button>
         {overview.archive.enabled && <button className={view === "archive" || view === "archive-detail" ? "active" : ""} onClick={() => void openArchiveView()}>Archived</button>}
       </nav>
-      <div className="sidebar-footer"><span>API target</span><code>{apiBaseUrl || "localhost:3000"}</code><small>v0.9.1</small></div>
+      <div className="sidebar-footer"><span>API target</span><code>{apiBaseUrl || "localhost:3000"}</code><small>v1.0.0</small></div>
     </aside>
 
     <main className="content">
